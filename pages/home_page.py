@@ -26,7 +26,7 @@ class HomePage(BasePage):
         self.product_prices = page.get_by_test_id("product-price")
         self.hammer_category = page.get_by_label("Hammer", exact=True)
         self.price_max_slider = page.get_by_role("slider").nth(1)
-        # TODO B2/B4 (later): price_slider_max = page.get_by_role("slider").nth(1)
+        self.pagination_next = page.get_by_test_id("pagination-next")
 
     def open(self):
         """Return only after the first product list has arrived.
