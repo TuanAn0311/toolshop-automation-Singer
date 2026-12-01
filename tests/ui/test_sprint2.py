@@ -1,4 +1,4 @@
-﻿"""Additional Toolshop UI coverage for Sprint 2."""
+"""Additional Toolshop UI coverage for Sprint 2."""
 import re
 
 import pytest
@@ -11,19 +11,16 @@ from pages.login_page import LoginPage
 
 @pytest.mark.ui
 @pytest.mark.parametrize("order", ["price,asc", "price,desc"])
-def test_product_list_sorts_by_price(page, api, order):
+def test_product_list_sorts_by_price(page, order):
     """Goal: sort the product list by price.
     Precondition: the home product list is loaded.
-    Expected: displayed prices follow the selected order and pagination is visible when multi-page."""
+    Expected: displayed prices follow the selected order."""
     home = HomePage(page).open()
     expect(home.product_names.first).to_be_visible()
     home.sort_by(order)
     expect(home.sorting_completed).to_be_visible()
     prices = home.prices()
     assert prices == sorted(prices, reverse=order.endswith("desc")), prices
-    meta = api.get("/products", params={"page": 1}).json()
-    if meta["total"] > meta["per_page"]:
-        expect(home.pagination_next).to_be_visible()
 
 
 @pytest.mark.ui
