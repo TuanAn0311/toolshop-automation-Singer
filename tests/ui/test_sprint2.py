@@ -1,4 +1,4 @@
-﻿"""Additional Toolshop UI coverage for Sprint 2."""
+"""Additional Toolshop UI coverage for Sprint 2."""
 import re
 
 import pytest
