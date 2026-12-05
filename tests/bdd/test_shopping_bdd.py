@@ -1,12 +1,17 @@
 import pytest
 from playwright.sync_api import expect
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenario, then, when
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression, pytest.mark.usefixtures("page")]
+pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression]
 
-scenarios("shopping.feature")
+
+@scenario("shopping.feature", "The cart charges for the selected quantity")
+def test_cart_add_selected_quantity_shows_correct_prices(page):
+    """Goal: verify the total after searching for a product and adding it to the cart.
+    Precondition: the shopper has a fresh browser context and an empty cart.
+    Expected: the cart shows the selected product, quantity, line price and total."""
 
 
 @given("I am browsing the catalog with an empty cart", target_fixture="home")

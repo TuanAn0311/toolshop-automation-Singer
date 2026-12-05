@@ -93,14 +93,6 @@ def test_b2_5a_users_me_with_token_returns_own_profile(api, auth_headers, test_u
     assert response.json()["email"] == test_user["email"]
 
 
-def test_b2_5b_register_response_does_not_expose_password(api):
-    """Goal: no secrets in responses. Precondition: none.
-    Expected: 201 and no 'password' key in the JSON body."""
-    response = register_user(api, new_email(), strong_password())
-    assert response.status == 201, response.text()
-    assert "password" not in response.json()
-
-
 # ---------------------------------------------------------------- B2.6 your own fixture
 @pytest.fixture
 def new_cart(api):

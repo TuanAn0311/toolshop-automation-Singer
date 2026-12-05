@@ -31,7 +31,8 @@ def test_register_response_does_not_expose_password(api):
     Expected: registration succeeds and its response excludes the password field."""
     response = register_user(api, new_email(), strong_password())
     assert response.status == 201, f"Registration returned HTTP {response.status}"
-    assert "password" not in response.json(), "Registration response includes the password field"
+    exposes_password = "password" in response.json()
+    assert not exposes_password, "Registration response includes the password field"
 
 
 def test_login_with_own_account_returns_bearer_token(api, test_user):
@@ -42,5 +43,8 @@ def test_login_with_own_account_returns_bearer_token(api, test_user):
     response = api.post("/users/login", data=credentials)
     assert response.status == 200, f"Login returned HTTP {response.status}"
     body = response.json()
-    assert body["token_type"] == "bearer"
-    assert isinstance(body["access_token"], str) and body["access_token"]
+    token_type = body.get("token_type")
+    assert token_type == "bearer"
+    token = body.get("access_token")
+    has_access_token = isinstance(token, str) and bool(token.strip())
+    assert has_access_token, "Login response needs a non-empty access token"

@@ -16,9 +16,13 @@ def test_products_response_has_pagination_and_valid_product_shape(api):
     assert response.status == 200, response.text()
     body = response.json()
     assert {"current_page", "data", "per_page", "total", "last_page"} <= body.keys()
-    assert 0 < len(body["data"]) <= body["per_page"]
-    assert all(isinstance(p.get("id"), (str, int)) for p in body["data"])
-    assert all(p.get("name") and float(p.get("price", 0)) > 0 for p in body["data"])
+    assert all(type(body[field]) is int for field in ("current_page", "per_page", "total", "last_page"))
+    products = body["data"]
+    assert isinstance(products, list) and 0 < len(products) <= body["per_page"]
+    for product in products:
+        assert isinstance(product["id"], (str, int))
+        assert isinstance(product["name"], str) and product["name"].strip()
+        assert float(product["price"]) > 0
 
 
 @pytest.mark.parametrize("case", KEYWORDS, ids=[case["keyword"] for case in KEYWORDS])
@@ -31,7 +35,9 @@ def test_product_search_returns_only_matching_names(api, case):
     body = response.json()
     products = body if isinstance(body, list) else body.get("data", [])
     assert products, f"No products found for {case['keyword']}"
-    assert all(case["keyword"].lower() in p["name"].lower() for p in products)
+    keyword = case["keyword"].casefold()
+    unrelated_names = [product["name"] for product in products if keyword not in product["name"].casefold()]
+    assert not unrelated_names, f"Unexpected results for {keyword!r}: {unrelated_names}"
 
 
 @pytest.mark.smoke
