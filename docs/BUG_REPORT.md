@@ -11,12 +11,12 @@ Một lỗi chỉ được tính khi: **xanh trên PROD, đỏ trên BUGGY, sai 
 | Mã lỗi | Chức năng | Tiêu đề | Mức độ | Phát hiện bởi |
 | --- | --- | --- | --- | --- |
 | BUG-001 | Product Detail / Cart | Thêm sản phẩm vào giỏ hiện toast lỗi `"Oeps, something went wrong."` | High | `tests/ui/test_smoke.py::test_add_three_claw_hammers_updates_cart_badge` |
-| BUG-002 | Shopping Cart / Checkout | Thành tiền từng dòng sản phẩm hiển thị `$00.00` thay vì `đơn giá × số lượng` | Critical | `tests/bdd/test_cart.py::test_the_cart_charges_for_the_selected_quantity` |
+| BUG-002 | Shopping Cart / Checkout | Thành tiền từng dòng sản phẩm hiển thị `$00.00` thay vì `đơn giá × số lượng` | Critical | `tests/bdd/test_shopping_bdd.py::test_cart_add_selected_quantity_shows_correct_prices` |
 | BUG-003 | Login | Gửi form đăng nhập trống hiện `"Invalid email or password"` thay vì lỗi bắt buộc từng trường | Medium | `tests/ui/test_sprint2.py::test_empty_login_form_shows_required_field_errors` |
 | BUG-004 | Product Search / Empty State | Không hiển thị thông báo `"There are no products found."` (`data-test="no-results"`) khi không có sản phẩm | Medium | `tests/ui/test_network.py::test_home_empty_products_response_shows_empty_state` |
 | BUG-005 | Product Search (API & UI) | Tìm kiếm từ khóa `"wrench"` trả về cả sản phẩm không liên quan | Medium | `tests/api/test_products_api.py::test_product_search_returns_only_matching_names[wrench]` |
 | BUG-006 | User Registration (API) | API đăng ký chấp nhận mật khẩu rò rỉ `"Welcome01!"` (trả HTTP 201 thay vì 422) | High | `tests/buoi2/test_b2_api.py::test_b2_4c_register_leaked_password_is_rejected` |
-| BUG-007 | User Registration (API) | API đăng ký trả về trường `password` (dạng hash) trong JSON phản hồi | Critical | `tests/buoi2/test_b2_api.py::test_b2_5b_register_response_does_not_expose_password` |
+| BUG-007 | User Registration (API) | API đăng ký trả về trường `password` (dạng hash) trong JSON phản hồi | Critical | `tests/api/test_users_api.py::test_register_response_does_not_expose_password` |
 
 ---
 
@@ -44,9 +44,9 @@ Một lỗi chỉ được tính khi: **xanh trên PROD, đỏ trên BUGGY, sai 
   3. Nhập số lượng `3`, bấm `Add to cart`, rồi bấm biểu tượng giỏ hàng để vào `#/checkout`.
 - **Kết quả mong đợi:** Cột thành tiền dòng (`data-test="line-price"`) hiển thị `$34.44` (`3 × $11.48`), khớp với tổng giỏ hàng `$34.44`.
 - **Kết quả thực tế:** Cột thành tiền dòng hiển thị `$00.00` (`0.0 != 34.44`), dù dòng `Total` bên dưới vẫn tính `$34.44`. (Tương tự với `Combination Pliers` số lượng `1`: dòng hiển thị `$00.00` thay vì `$14.15`.)
-- **Test phát hiện:** `tests/bdd/test_cart.py::test_the_cart_charges_for_the_selected_quantity[chromium-hammer-Claw Hammer-3]`
-- **Bằng chứng:** [`docs/screenshots/BUG-002.png`](screenshots/BUG-002.png), trace `tests-bdd-test-cart-py-test-the-cart-charges-for-the-selected-quantity-chromium-hammer-claw-hammer-3/trace.zip` trong artifact `report-buggy`.
-- **Ghi chú:** Cùng nguyên nhân làm `test_the_cart_charges_for_the_selected_quantity[chromium-pliers-Combination Pliers-1]` và `tests/buoi1/test_b1_pom.py::test_b1_4_cart_line_price_equals_unit_price_times_quantity` đỏ.
+- **Test phát hiện:** `tests/bdd/test_shopping_bdd.py::test_cart_add_selected_quantity_shows_correct_prices[chromium-hammer-Claw Hammer-3]`
+- **Bằng chứng:** [`docs/screenshots/BUG-002.png`](screenshots/BUG-002.png), trace Sprint 3 `tests-bdd-test-cart-py-test-the-cart-charges-for-the-selected-quantity-chromium-hammer-claw-hammer-3/trace.zip` trong artifact `report-buggy`.
+- **Ghi chú:** Cùng nguyên nhân làm `test_cart_add_selected_quantity_shows_correct_prices[chromium-pliers-Combination Pliers-2]` và `tests/buoi1/test_b1_pom.py::test_b1_4_cart_line_price_equals_unit_price_times_quantity` đỏ.
 
 ## BUG-003 - Gửi form đăng nhập trống hiện `"Invalid email or password"` thay vì báo lỗi từng trường
 
@@ -111,8 +111,8 @@ Một lỗi chỉ được tính khi: **xanh trên PROD, đỏ trên BUGGY, sai 
   2. Kiểm tra các khóa (keys) trong JSON phản hồi HTTP `201`.
 - **Kết quả mong đợi:** Phản hồi `201 Created` không chứa khóa `password`.
 - **Kết quả thực tế:** JSON phản hồi chứa `"password": "<sha256-hash>"` (ví dụ: `"d9ba27707dee7c56910b4469fcfbc6c198e4d944c0981636babb73bc61c72009"`).
-- **Test phát hiện:** `tests/buoi2/test_b2_api.py::test_b2_5b_register_response_does_not_expose_password`
-- **Bằng chứng:** Trace `tests-buoi2-test-b2-api-py-test-b2-5b-register-response-does-not-expose-password/trace.zip` trong artifact `report-buggy`.
+- **Test phát hiện:** `tests/api/test_users_api.py::test_register_response_does_not_expose_password`
+- **Bằng chứng:** Trace Sprint 3 `tests-buoi2-test-b2-api-py-test-b2-5b-register-response-does-not-expose-password/trace.zip` trong artifact `report-buggy`.
 
 ---
 

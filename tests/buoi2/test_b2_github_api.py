@@ -1,7 +1,7 @@
 """Buoi 2 - B2.13 GitHub REST API (syllabus 6.2).
 
 Same APIRequestContext you used for Toolshop, on a different, real public API.
-Fixture: github (see conftest.py). Docs: https://docs.github.com/en/rest
+Fixture: github (see conftest.py).
 
 Rate limit: without a token GitHub allows 60 calls per hour per IP address. The whole class shares
 the school's IP, so create a token (github.com > Settings > Developer settings > Fine-grained tokens,

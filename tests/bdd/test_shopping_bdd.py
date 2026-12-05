@@ -1,12 +1,17 @@
 import pytest
 from playwright.sync_api import expect
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenario, then, when
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.usefixtures("page")]
+pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression]
 
-scenarios("cart.feature")
+
+@scenario("shopping.feature", "The cart charges for the selected quantity")
+def test_cart_add_selected_quantity_shows_correct_prices(page):
+    """Goal: verify the total after searching for a product and adding it to the cart.
+    Precondition: the shopper has a fresh browser context and an empty cart.
+    Expected: the cart shows the selected product, quantity, line price and total."""
 
 
 @given("I am browsing the catalog with an empty cart", target_fixture="home")
@@ -14,11 +19,15 @@ def browse_catalog(page):
     return HomePage(page).open()
 
 
-@when(parsers.parse('I search for "{keyword}" and select "{name}"'), target_fixture="product")
-def select_product(home, keyword, name):
+@when(parsers.parse('I search for "{keyword}"'))
+def search_catalog(home, keyword):
     home.search(keyword)
     expect(home.search_completed).to_be_visible()
     expect(home.search_caption).to_contain_text(keyword)
+
+
+@when(parsers.parse('I select "{name}"'), target_fixture="product")
+def select_product(home, name):
     product = home.open_product(name)
     expect(product.name).to_have_text(name)
     return product
