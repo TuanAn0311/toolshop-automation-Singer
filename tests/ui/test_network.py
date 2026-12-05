@@ -51,3 +51,15 @@ def test_home_empty_products_response_shows_empty_state(page):
     home = HomePage(page).open()
     expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
+
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_home_when_product_api_fails_page_stays_usable(page):
+    """Goal: verify that product list failure leaves search usable.
+    Precondition: the product list request receives HTTP 500.
+    Expected: no product cards appear and the search field remains editable."""
+    page.route(PRODUCT_LIST, lambda route: route.fulfill(status=500, body="Server error"))
+    home = HomePage(page).open()
+    expect(home.product_names).to_have_count(0)
+    expect(home.search_box).to_be_editable()

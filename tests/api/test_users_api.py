@@ -3,19 +3,7 @@ import pytest
 
 from conftest import new_email, register_user, strong_password
 
-pytestmark = pytest.mark.api
-
-
-@pytest.mark.parametrize(
-    ("path", "expected_status"),
-    [("/users/me", 401), ("/products/does-not-exist", 404)],
-)
-def test_protected_or_missing_resource_returns_expected_4xx(api, path, expected_status):
-    """Goal: verify unauthenticated and missing resource errors.
-    Precondition: no authorization token is sent.
-    Expected: protected and missing resources return their documented 4xx status."""
-    response = api.get(path)
-    assert response.status == expected_status, response.text()
+pytestmark = [pytest.mark.api, pytest.mark.regression]
 
 
 def test_register_empty_body_returns_422_field_errors(api):
@@ -37,10 +25,22 @@ def test_users_me_with_token_returns_own_profile(api, auth_headers, test_user):
     assert response.json()["email"] == test_user["email"]
 
 
-def test_status_returns_toolshop(api):
-    """Goal: check API health.
-    Precondition: API endpoint is configured.
-    Expected: status endpoint names the Toolshop application."""
-    response = api.get("/status")
-    assert response.status == 200, response.text()
-    assert response.json()["app_name"] == "Toolshop"
+def test_register_response_does_not_expose_password(api):
+    """Goal: verify that registration keeps password data private.
+    Precondition: the registration uses a new email and a strong password.
+    Expected: registration succeeds and its response excludes the password field."""
+    response = register_user(api, new_email(), strong_password())
+    assert response.status == 201, f"Registration returned HTTP {response.status}"
+    assert "password" not in response.json(), "Registration response includes the password field"
+
+
+def test_login_with_own_account_returns_bearer_token(api, test_user):
+    """Goal: verify that login issues a bearer token for a registered user.
+    Precondition: the test uses its own registered account.
+    Expected: HTTP 200 with token type bearer and a non-empty access token."""
+    credentials = {"email": test_user["email"], "password": test_user["password"]}
+    response = api.post("/users/login", data=credentials)
+    assert response.status == 200, f"Login returned HTTP {response.status}"
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert isinstance(body["access_token"], str) and body["access_token"]

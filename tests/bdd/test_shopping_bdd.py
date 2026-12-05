@@ -4,9 +4,9 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.usefixtures("page")]
+pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression, pytest.mark.usefixtures("page")]
 
-scenarios("cart.feature")
+scenarios("shopping.feature")
 
 
 @given("I am browsing the catalog with an empty cart", target_fixture="home")
@@ -14,11 +14,15 @@ def browse_catalog(page):
     return HomePage(page).open()
 
 
-@when(parsers.parse('I search for "{keyword}" and select "{name}"'), target_fixture="product")
-def select_product(home, keyword, name):
+@when(parsers.parse('I search for "{keyword}"'))
+def search_catalog(home, keyword):
     home.search(keyword)
     expect(home.search_completed).to_be_visible()
     expect(home.search_caption).to_contain_text(keyword)
+
+
+@when(parsers.parse('I select "{name}"'), target_fixture="product")
+def select_product(home, name):
     product = home.open_product(name)
     expect(product.name).to_have_text(name)
     return product

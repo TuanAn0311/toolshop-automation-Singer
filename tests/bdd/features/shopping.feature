@@ -5,7 +5,8 @@ Feature: Cart pricing after a product search
 
   Scenario Outline: The cart charges for the selected quantity
     Given I am browsing the catalog with an empty cart
-    When I search for "<keyword>" and select "<product>"
+    When I search for "<keyword>"
+    And I select "<product>"
     And I add <quantity> units to my cart
     Then my cart shows <quantity> units of "<product>"
     And the line price is the product's unit price times the quantity
@@ -13,5 +14,5 @@ Feature: Cart pricing after a product search
 
     Examples:
       | keyword | product            | quantity |
-      | pliers  | Combination Pliers | 1        |
+      | pliers  | Combination Pliers | 2        |
       | hammer  | Claw Hammer        | 3        |
