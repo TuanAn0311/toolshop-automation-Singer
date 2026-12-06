@@ -14,8 +14,8 @@ from pages.home_page import HomePage
 pytestmark = pytest.mark.ui
 
 # Open DevTools > Network on the home page and look at how the product list is loaded:
-#   PROD:   QUERY https://api.practicesoftwaretesting.com/products          (JSON body)
-#   BUGGY:  GET   https://api-with-bugs.../products?between=price,1&page=1
+#   PROD:   QUERY /products (JSON body)
+#   BUGGY:  GET /products?between=price,1&page=1
 # One regex catches both, and NOT /products/search or /products/{id}:
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
 EMPTY_PAGE = {"current_page": 1, "data": [], "from": None, "last_page": 1,
@@ -54,16 +54,6 @@ def test_b2_8_home_with_empty_product_list_shows_no_results(page):
     home = HomePage(page).open()
     expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
-
-
-# ---------------------------------------------------------------- B2.9
-def test_b2_9_home_when_product_api_fails_page_stays_usable(page):
-    """Goal: resilience. Precondition: list API returns 500.
-    Expected: 0 product cards and the search box is still editable."""
-    page.route(PRODUCT_LIST, lambda route: route.fulfill(status=500, body="Server error"))
-    home = HomePage(page).open()
-    expect(home.product_names).to_have_count(0)
-    assert home.search_box.is_editable()
 
 
 # ---------------------------------------------------------------- B2.10 (challenge)

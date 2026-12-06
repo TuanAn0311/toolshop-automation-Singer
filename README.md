@@ -118,7 +118,7 @@ Bộ kiểm thử chính gồm các ca UI (`tests/ui/`), API (`tests/api/`) và 
 | `TC-API-07` | Giỏ hàng API | Tạo giỏ và thêm sản phẩm | `POST /carts` → `POST /carts/{id}` (`qty=2`) → `GET /carts/{id}` | `qty=2` | Lưu đúng sản phẩm với `quantity == 2` |
 | `TC-BDD-01` | Giỏ hàng BDD | Tính tiền dòng và tổng giỏ hàng | Mở trang chủ → tìm và chọn sản phẩm → thêm `qty` → vào giỏ | `Combination Pliers` (`1`), `Claw Hammer` (`3`) | Tên và số lượng khớp; `line_price == unit_price × qty`; `cart_total == sum(line_prices)` |
 
-*(Ghi chú: Thư mục `tests/buoi1/` và `tests/buoi2/` chứa thêm các bài thực hành POM, API bảo mật đăng ký `test_b2_4c`/`test_b2_5b`, route 500/patch giá và GitHub REST API.)*
+*(Ghi chú: Thư mục `tests/buoi1/` và `tests/buoi2/` chứa thêm các bài thực hành POM, API bảo mật đăng ký `test_b2_4c`, route patch giá và GitHub REST API.)*
 
 ---
 
@@ -152,6 +152,8 @@ Nhóm áp dụng quy trình **"AI viết nháp, người kiểm chứng"**: lưu
 | Test | Công cụ | AI viết gì | Sai ở đâu | Em sửa thành | Commit |
 | --- | --- | --- | --- | --- | --- |
 | `test_contact_without_subject_shows_error` (`tests/ui/test_ai_contact.py`) | Antigravity AI | Gọi trực tiếp `page.goto("/contact")`, dùng `page.locator("[data-test=...]")` trong file test và kiểm `expect(...).to_be_visible()` | 1) Bỏ qua `ContactPage.open()` nên thiếu `ROUTE_PREFIX` khi chạy BUGGY; 2) Đặt locator thô trong `tests/ui/` vi phạm luật tách POM; 3) Assertion lỏng chỉ kiểm hiển thị mà không kiểm đúng chuỗi `"Subject is required"`; 4) Thiếu marker và docstring 3 dòng | Bổ sung `subject_error` và tham số `subject` tùy chọn vào `ContactPage` (`pages/contact_page.py`), dùng `ContactPage(page).open().fill_form(...).submit()`, siết assertion thành `expect(contact.subject_error).to_have_text("Subject is required")`, thêm `@pytest.mark.ui`, `@pytest.mark.regression` và docstring 3 dòng | Nháp: `68ac430`<br>Sửa: `26de09b` |
+| API danh mục, đăng ký và đăng nhập | Codex | Bổ sung ca API và gom vào bộ test đồ án | Chưa kiểm kiểu dữ liệu các trường phân trang. Assertion đọc trực tiếp JSON phản hồi đăng nhập | Kiểm kiểu phân trang, liệt kê kết quả tìm kiếm lệch từ khóa và kiểm trường nhạy cảm mà không in giá trị | Nháp: `ed61d58`<br>Soát: `dde9e74` |
+| Route HTTP 500 và BDD giỏ hàng | Codex | Bổ sung ca API lỗi vào bộ UI và tách bước tìm kiếm khỏi bước chọn sản phẩm | Ca route trùng với bài thực hành. Tên test BDD sinh tự động không theo mẫu Goal/Precondition/Expected | Giữ một ca route, khai báo test BDD và docstring rõ ràng, dùng lại LoginPage cho fixture lưu trạng thái | Nháp: `ed61d58`<br>Soát: `dde9e74` |
 
 ---
 
