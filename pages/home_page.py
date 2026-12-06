@@ -26,6 +26,12 @@ class HomePage(BasePage):
         self.product_prices = page.get_by_test_id("product-price")
         self.hammer_category = page.get_by_label("Hammer", exact=True)
         self.price_max_slider = page.get_by_role("slider").nth(1)
+        self.pagination_next = page.get_by_test_id("pagination-next").or_(
+            page.locator(".pagination-next a")
+        )
+        self.footer_github = page.get_by_role("contentinfo").get_by_role(
+            "link", name=re.compile(r"^GitHub", re.IGNORECASE)
+        )
 
     def open(self):
         """Return only after the first product list has arrived.
@@ -63,6 +69,21 @@ class HomePage(BasePage):
         # The product-list response arrives before the frontend finishes replacing the grid.
         self.product_names.first.filter(has_text=re.compile("hammer", re.IGNORECASE)).wait_for()
         return self
+
+    def lower_max_price_to_twenty(self):
+        for _ in range(4):
+            with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) and r.request.method != "OPTIONS") as response:
+                self.price_max_slider.press("PageDown")
+        return [product["name"] for product in response.value.json()["data"]]
+
+    def next_page(self):
+        self.pagination_next.click()
+        return self
+
+    def open_footer_github(self):
+        with self.page.expect_popup() as popup:
+            self.footer_github.click()
+        return popup.value
 
     def prices(self) -> list[float]:
         return [float(p.replace("$", "")) for p in self.product_prices.all_inner_texts()]

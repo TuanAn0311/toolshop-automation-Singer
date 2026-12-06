@@ -24,3 +24,19 @@ def test_contact_without_subject_shows_error(page):
         .submit()
     )
     expect(contact.subject_error).to_have_text("Subject is required")
+
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_contact_nonempty_attachment_shows_only_file_error(page, tmp_path):
+    """Goal: reject a text attachment containing data.
+    Precondition: all required Contact fields are valid and the .txt file is nonempty.
+    Expected: the only form error reads 'File should be empty.'."""
+    attachment = tmp_path / "warranty.txt"
+    attachment.write_text("Warranty question", encoding="utf-8")
+    contact = ContactPage(page).open()
+    contact.fill_form(
+        first="Manh", last="Cuong", email="qa@example.com", subject="warranty",
+        message="Please confirm the warranty period for the combination pliers.",
+    ).attach(attachment).submit()
+    expect(contact.errors).to_have_text(["File should be empty."])
