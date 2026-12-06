@@ -39,4 +39,5 @@ def test_contact_nonempty_attachment_shows_only_file_error(page, tmp_path):
         first="Manh", last="Cuong", email="qa@example.com", subject="warranty",
         message="Please confirm the warranty period for the combination pliers.",
     ).attach(attachment).submit()
+    expect(contact.attachment_error).to_be_visible()
     expect(contact.errors).to_have_text(["File should be empty."])
