@@ -6,6 +6,10 @@ from pages.base_page import BasePage
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
 
 
+def is_product_list(response):
+    return response.request.method != "OPTIONS" and PRODUCT_LIST.search(response.url) is not None
+
+
 class HomePage(BasePage):
     path = "/"
 
@@ -25,13 +29,11 @@ class HomePage(BasePage):
         self.sorting_completed = page.get_by_test_id("sorting_completed")
         self.product_prices = page.get_by_test_id("product-price")
         self.hammer_category = page.get_by_label("Hammer", exact=True)
-        self.price_max_slider = page.get_by_role("slider").nth(1)
+        self.price_max_slider = page.get_by_role("slider", name="ngx-slider-max", exact=True)
         self.pagination_next = page.get_by_test_id("pagination-next").or_(
             page.locator(".pagination-next a")
         )
-        self.footer_github = page.get_by_role("contentinfo").get_by_role(
-            "link", name=re.compile(r"^GitHub", re.IGNORECASE)
-        )
+        self.footer_github = page.get_by_role("link", name=re.compile(r"^GitHub\b", re.I))
 
     def open(self):
         """Return only after the first product list has arrived.
@@ -39,7 +41,7 @@ class HomePage(BasePage):
         Race in Toolshop: if you search before the initial list arrives, the late initial list
         overwrites the search results. Waiting for that response is synchronisation, not an assertion.
         """
-        with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
+        with self.page.expect_response(is_product_list):
             super().open()
         return self
 
@@ -64,21 +66,23 @@ class HomePage(BasePage):
         return ProductPage(self.page)
 
     def filter_hammer_category(self):
-        with self.page.expect_response(lambda response: PRODUCT_LIST.search(response.url) is not None):
+        with self.page.expect_response(is_product_list):
             self.hammer_category.check()
         # The product-list response arrives before the frontend finishes replacing the grid.
         self.product_names.first.filter(has_text=re.compile("hammer", re.IGNORECASE)).wait_for()
         return self
 
-    def lower_max_price_to_twenty(self):
+    def lower_max_price_to_twenty(self) -> list[str]:
+        """Each PageDown lowers the upper limit by 20 and refreshes the grid."""
         for _ in range(4):
-            with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) and r.request.method != "OPTIONS") as response:
+            with self.page.expect_response(is_product_list) as response:
                 self.price_max_slider.press("PageDown")
         return [product["name"] for product in response.value.json()["data"]]
 
-    def next_page(self):
-        self.pagination_next.click()
-        return self
+    def next_page(self) -> list[str]:
+        with self.page.expect_response(is_product_list) as response:
+            self.pagination_next.click()
+        return [product["name"] for product in response.value.json()["data"]]
 
     def open_footer_github(self):
         with self.page.expect_popup() as popup:

@@ -70,6 +70,9 @@ def test_cart_continue_shopping_returns_to_product_list(page):
     """Goal: continue shopping from the cart.
     Precondition: a product has been added to a fresh cart.
     Expected: the product list is visible after navigation."""
-    cart = HomePage(page).open().open_product("Claw Hammer").add_to_cart().go_to_cart()
+    product = HomePage(page).open().open_product("Claw Hammer").add_to_cart()
+    expect(product.cart_quantity).to_have_text("1")
+    cart = product.go_to_cart()
+    expect(cart.product_titles).to_have_text(["Claw Hammer"])
     cart.continue_shopping.click()
     expect(HomePage(page).product_names.first).to_be_visible()
