@@ -64,6 +64,9 @@ def test_b2_3_search_api_returns_only_matching_names(api, case):
     [("/users/me", 401), ("/products/does-not-exist", 404)],
 )
 def test_b2_4a_protected_or_missing_resource_returns_4xx(api, path, expected_status):
+    """Goal: verify protected and nonexistent resources are rejected.
+    Precondition: no authentication token is sent.
+    Expected: /users/me returns 401 and the missing product returns 404."""
     response = api.get(path)
     assert response.status == expected_status, response.text()
 

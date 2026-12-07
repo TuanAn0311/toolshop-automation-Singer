@@ -6,7 +6,7 @@ Run all of buoi 1:  pytest tests/buoi1
 Rules (same as the final project):
 - No locator in this file: locators live in pages/.
 - No assertion in pages/: assertions live here.
-- No time.sleep(), no wait_for_timeout().
+- Use Playwright expectations instead of fixed delays.
 - Every test has a 3-line docstring: goal, precondition, expected.
 """
 import re
@@ -16,6 +16,8 @@ from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 from pages.login_page import LoginPage
+
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 
 # ---------------------------------------------------------------- B1.1 (together with the teacher)
